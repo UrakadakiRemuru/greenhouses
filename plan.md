@@ -14,12 +14,12 @@
 ## **Модель данных**:
 
 ```sql
-CREATE TABLE regions (
+CREATE TABLE region (
   id UUID PRIMARY KEY,
   name TEXT NOT NULL
 );
 
-CREATE TABLE greenhouses (
+CREATE TABLE greenhouse (
   id UUID PRIMARY KEY,
   name TEXT NOT NULL,
   region_id UUID NOT NULL REFERENCES regions(id),
@@ -28,16 +28,15 @@ CREATE TABLE greenhouses (
   last_evaluation TIMESTAMP WITH TIME ZONE
 );
 
-CREATE TABLE raw_measurements (
+CREATE TABLE raw_measurement (
   id BIGSERIAL PRIMARY KEY,
   greenhouse_id UUID NOT NULL REFERENCES greenhouses(id),
   metric_type SMALLINT NOT NULL, -- 0:'temperature' | 1:'humidity' | 2:'pH'
   ts TIMESTAMP WITH TIME ZONE NOT NULL,
   value TEXT,
-  received_at TIMESTAMP WITH TIME ZONE DEFAULT now()
 );
 
-CREATE TABLE measurements (
+CREATE TABLE measurement (
   id BIGSERIAL PRIMARY KEY,
   greenhouse_id UUID NOT NULL REFERENCES greenhouses(id),
   metric_type SMALLINT NOT NULL, -- 0:'temperature' | 1:'humidity' | 2:'pH'
@@ -54,16 +53,13 @@ CREATE TABLE greenhouse_status_history (
   status SMALLINT NOT NULL, -- 0:'норма' | 1:'предупреждение' | 2:'угроза'
   computed_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
   source SMALLINT, -- 0: 'auto' | 1: 'manual'
-  note TEXT
 );
 
-CREATE TABLE users (
+CREATE TABLE user (
   id SERIAL PRIMARY KEY,
   username TEXT UNIQUE NOT NULL,
   password TEXT NOT NULL,
-  role TEXT
 );
-
 ```
 
 ## **Work-flow**:
