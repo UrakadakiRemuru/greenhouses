@@ -1,0 +1,8 @@
+services:
+    postgres:
+        extends:
+            file: ./postgresql/docker-compose.yml
+            service: postgres
+
+volumes:
+    postgres_data:
