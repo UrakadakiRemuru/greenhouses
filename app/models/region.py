@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from control.app.db import Base
+from app.db import Base
 
 
 class Region(Base):

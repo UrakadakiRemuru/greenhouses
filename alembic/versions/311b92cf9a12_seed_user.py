@@ -8,10 +8,9 @@ Create Date: 2025-11-16 16:44:17.629741
 from typing import Sequence, Union
 
 from alembic import op
-import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
-from control.app.models import User
+from app.models import User
 
 # revision identifiers, used by Alembic.
 revision: str = '311b92cf9a12'

@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
-from control.app.db import Base, bigint, metric_type, timestamp_now, source, timestamp
+from app.db import Base, bigint, metric_type, timestamp_now, source, timestamp
 
 
 class AbstractMeasurement(Base):

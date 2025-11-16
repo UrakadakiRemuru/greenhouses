@@ -5,7 +5,7 @@ from typing import Annotated
 from sqlalchemy import func, BigInteger, TIMESTAMP
 from sqlalchemy.orm import DeclarativeBase, mapped_column
 
-from control.app.db.utils import generate_enum_annotated
+from app.db.utils import generate_enum_annotated
 
 
 class Base(DeclarativeBase):

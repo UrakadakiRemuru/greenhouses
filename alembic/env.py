@@ -9,8 +9,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from control.app.db import Base
-from control.app.models import Greenhouse, Measurement, RawMeasurement, Region, User
+from app.db import Base
+from app.models import Greenhouse, Measurement, RawMeasurement, Region
 
 DB_URL = (f'postgresql+psycopg2://'
           f'{os.getenv('DB_USERNAME', 'user')}:{os.getenv('DB_PASSWORD', 'password')}'

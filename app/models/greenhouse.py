@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import mapped_column, Mapped
 
-from control.app.db import Base, greenhouse_status, timestamp
+from app.db import Base, greenhouse_status, timestamp
 
 
 class Greenhouse(Base):

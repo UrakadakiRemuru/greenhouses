@@ -13,7 +13,7 @@ from alembic import op
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 
-from control.app.models import (Region, )
+from app.models import (Region, )
 
 load_dotenv()
 
