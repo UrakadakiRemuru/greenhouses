@@ -3,6 +3,18 @@ services:
         extends:
             file: ./postgresql/docker-compose.yml
             service: postgres
+    control:
+        build: .
+        container_name: control
+        env_file: ./.env
+        command: sh -c "uv run alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+        ports:
+            - "8000:8000"
+        volumes:
+            - ./app:/greenhouses/app
+            - ./.env:/greenhouses/.env
+        depends_on:
+            - postgres
 
 volumes:
     postgres_data:
