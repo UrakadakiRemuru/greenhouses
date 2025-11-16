@@ -1,0 +1,18 @@
+services:
+    postgres:
+        image: postgres:18-trixie
+        container_name: postgres
+        restart: always
+        environment:
+            POSTGRES_USER: user
+            POSTGRES_PASSWORD: password123!
+            POSTGRES_DB: control
+        volumes:
+            - postgres_data:/var/lib/postgresql
+        ports:
+            -   "5432:5432"
+
+volumes:
+    postgres_data:
+        external: True
+
