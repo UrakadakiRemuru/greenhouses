@@ -32,7 +32,8 @@ def upgrade() -> None:
     sa.Column('email', sa.String(length=256), nullable=False),
     sa.Column('password', sa.String(length=64), nullable=False),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('email')
+    sa.UniqueConstraint('username'),
+    sa.UniqueConstraint('email'),
     )
     op.create_table('greenhouse',
     sa.Column('id', sa.Uuid(), nullable=False),
