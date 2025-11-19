@@ -14,7 +14,7 @@ class Provider:
         self.base_url = base_url
         self.auth = BasicAuth(credentials.username, credentials.password)
         self.timeout = ClientTimeout(total=timeout)
-        self.session = None
+        self.session: ClientSession | None = None
 
     async def __aenter__(self):
         self.session = ClientSession(self.base_url, auth=self.auth, timeout=self.timeout)
@@ -26,8 +26,5 @@ class Provider:
 
 def get_provider(base_url: str, credentials: HTTPBasicCredentials, timeout: int) -> Provider:
     '''Инициализирует провайдера.'''
-    return Provider(
-        base_url=base_url,
-        credentials=credentials,
-        timeout=timeout
-    )
+    return Provider(base_url=base_url, credentials=credentials, timeout=timeout)
+
