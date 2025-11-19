@@ -20,7 +20,7 @@ timestamp_now = Annotated[
 ]
 timestamp = Annotated[
     datetime,
-    mapped_column(TIMESTAMP(timezone=True), nullable=False),
+    mapped_column(TIMESTAMP(timezone=True)),
 ]
 bigint = Annotated[
     int,
