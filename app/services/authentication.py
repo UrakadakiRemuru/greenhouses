@@ -3,7 +3,7 @@ from fastapi.security import HTTPBasicCredentials
 from sqlalchemy import select
 
 from app.dependencies import credentials_dependency, db_session_dependency
-from app.models import User
+from app.db.models import User
 
 
 async def authenticate(credentials: credentials_dependency, session: db_session_dependency) -> HTTPBasicCredentials:

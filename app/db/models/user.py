@@ -4,7 +4,7 @@ from sqlalchemy import String, event
 from sqlalchemy.orm import mapped_column, Mapped
 
 from app.db import Base
-from app.models.utils import hash_password
+from app.db.models.utils import hash_password
 
 
 class User(Base):

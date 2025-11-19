@@ -10,7 +10,7 @@ from typing import Sequence, Union
 from alembic import op
 from sqlalchemy.orm import Session
 
-from app.models import User
+from app.db.models import User
 
 # revision identifiers, used by Alembic.
 revision: str = '311b92cf9a12'
