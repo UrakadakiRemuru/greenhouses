@@ -14,7 +14,7 @@ class Greenhouse(Base):
     region_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('region.id'))
     region: Mapped['Region'] = relationship()
     last_sync: Mapped[timestamp | None]
-    evaluation_status: Mapped[bool]
+    evaluation_status: Mapped[bool] = mapped_column(default=False)
     last_evaluation: Mapped[timestamp | None]
 
 
