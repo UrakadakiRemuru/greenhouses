@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import Enum, IntEnum
 from typing import Type, Annotated
 
 from sqlalchemy import SmallInteger
@@ -12,3 +12,23 @@ def generate_enum_annotated(cls: Type[Enum]) -> Type[Annotated[Type[Enum], Mappe
         cls,
         mapped_column(SmallInteger, nullable=False),
     ]
+
+
+class GreenhouseStatus(IntEnum):
+    '''Статусы теплиц после оценивания.'''
+    ok = 0
+    warning = 1
+    error = 2
+
+
+class MetricType(IntEnum):
+    '''Типы измерений в теплице.'''
+    temperature = 0
+    humidity = 1
+    pH = 2
+
+
+class Source(IntEnum):
+    '''Типы источника обновления данных.'''
+    auto = 0
+    manual = 1
