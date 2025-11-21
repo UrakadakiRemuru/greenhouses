@@ -68,7 +68,7 @@ def downgrade() -> None:
     """Downgrade schema."""
     bind = op.get_bind()
     session = Session(bind=bind)
-    session.query(Region).delete(synchronize_session=False)
     session.query(Greenhouse).delete(synchronize_session=False)
+    session.query(Region).delete(synchronize_session=False)
     session.commit()
     session.close()
