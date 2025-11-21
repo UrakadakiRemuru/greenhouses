@@ -49,6 +49,7 @@ def upgrade() -> None:
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('greenhouse_id', sa.Uuid(), nullable=False),
     sa.Column('status', sa.SmallInteger(), nullable=False),
+    sa.Column('ts', sa.TIMESTAMP(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.ForeignKeyConstraint(['greenhouse_id'], ['greenhouse.id'], ),
     sa.PrimaryKeyConstraint('id')
     )

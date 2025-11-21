@@ -3,7 +3,7 @@ import uuid
 from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import mapped_column, Mapped, relationship
 
-from app.db import Base, greenhouse_status, timestamp
+from app.db import Base, greenhouse_status, timestamp, timestamp_now
 
 
 class Greenhouse(Base):
@@ -25,3 +25,4 @@ class GreenhouseStatusHistory(Base):
     greenhouse_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('greenhouse.id'))
     greenhouse: Mapped['Greenhouse'] = relationship()
     status: Mapped[greenhouse_status]
+    ts: Mapped[timestamp_now]
