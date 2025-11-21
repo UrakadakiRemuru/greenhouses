@@ -1,0 +1,11 @@
+services:
+    greenhouse:
+        build:
+            context: ..
+            dockerfile: greenhouse_emulator/Dockerfile
+        container_name: greenhouse
+        env_file: ../.env
+        volumes:
+            - ./greenhouse:/app/greenhouse_emulator/greenhouse
+            - ./app.py:/app/greenhouse_emulator/app.py
+            - ../.env:/app/greenhouse_emulator/.env
