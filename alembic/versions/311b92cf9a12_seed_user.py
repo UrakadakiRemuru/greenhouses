@@ -28,7 +28,7 @@ def upgrade() -> None:
     bind = op.get_bind()
     session = Session(bind=bind)
     session.add(
-        User(username=os.getenv('USERNAME', 'admin'), email='admin@bk.com', password=os.getenv('PASSWORD', 'admin')))
+        User(username=os.getenv('API_USERNAME', 'admin'), email='admin@bk.com', password=os.getenv('API_PASSWORD', 'admin')))
     session.commit()
     session.close()
 

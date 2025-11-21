@@ -8,8 +8,8 @@ from fastapi.security import HTTPBasicCredentials, HTTPBasic
 
 load_dotenv()
 
-username = os.getenv('USERNAME')
-user_password = os.getenv('PASSWORD')
+username = os.getenv('API_USERNAME')
+user_password = os.getenv('API_PASSWORD')
 
 
 security = HTTPBasic()
