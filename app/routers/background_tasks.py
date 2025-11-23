@@ -81,9 +81,7 @@ async def evaluate_data(credentials: HTTPBasicCredentials, greenhouse_id: uuid.U
     async with async_session() as session:
         raw_evaluation_data = await get_evaluation_data(session, greenhouse_id, dates)
         _ = await get_greenhouse(session, greenhouse_id)
-    logging.getLogger('root').info(all([elem.ts for elem in raw_evaluation_data]))
     evaluation_data = prepare_evaluation_data(raw_evaluation_data)
-    logging.getLogger('root').info(evaluation_data)
     provider = get_evaluation_provider(
         EVALUATION_SERVICE_URL,
         credentials,

@@ -10,7 +10,7 @@ _DB_PATH = (f'{os.getenv('DB_USERNAME', 'user')}:{os.getenv('DB_PASSWORD', 'pass
             f'@{os.getenv('DB_HOST', 'localhost')}:{os.getenv('DB_PORT')}/{os.getenv('DB_NAME', 'db')}')
 DB_URL = f'postgresql+asyncpg://{_DB_PATH}'
 
-ENGINE_ECHO = True if DEBUG else False
+ENGINE_ECHO = False
 
 # celery
 # CELERY_BROKER_URL = f'redis://{os.getenv('REDIS_HOST')}:{os.getenv('REDIS_PORT')}/{os.getenv('REDIS_CELERY_DB')}'
