@@ -1,12 +1,12 @@
 import datetime
 import uuid
-from typing import Literal
+from typing import Literal, Self
 
 metric_type_literal = Literal['Температура', 'Влажность', 'pH']
 greenhouse_status_literal = Literal['Норма', 'Предупреждение', 'Угроза']
 
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # Твой Literal статусов
 greenhouse_status_literal = Literal["Норма", "Предупреждение", "Угроза"]
@@ -66,5 +66,13 @@ class GreenhouseStatistics(BaseModel):
 
 
 class RefreshGreenhouseBody(BaseModel):
-    dt_from: datetime.datetime | None
-    dt_to: datetime.datetime | None
+    dt_from: datetime.datetime | None = None
+    dt_to: datetime.datetime | None = None
+
+    @model_validator(mode='after')
+    def validate_dates(self) -> Self:
+        if (self.dt_from and not self.dt_to) or (not self.dt_from and self.dt_to):
+            raise ValueError('Вы должны предоставить либо обе даты, либо не одной.')
+        if self.dt_from and self.dt_to and self.dt_from >= self.dt_to:
+            raise ValueError('Время начала анализа должно быть меньше времени конца.')
+        return self
