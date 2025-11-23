@@ -1,5 +1,6 @@
 import datetime
 import logging
+import os
 from typing import Literal
 
 from aiohttp import ClientTimeout, ClientSession, BasicAuth, ClientConnectionError, ServerTimeoutError
@@ -72,6 +73,7 @@ class GreenhouseProvider(Provider):
             dt_from: datetime.datetime | None = None,
             dt_to: datetime.datetime | None = None,
     ) -> list[MetricData]:
+        logger.info(f'Получаем данные о измерениях {metric_name}.')
         async with self.session.post(
                 f'/{metric_name}',
                 json={'greenhouses': greenhouses, 'dt_from': dt_from, 'dt_to': dt_to}
@@ -93,20 +95,22 @@ def get_greenhouse_provider(base_url: str, credentials: HTTPBasicCredentials, ti
 
 
 class EvaluationProvider(Provider):
-    __DEFAULT_TIMEOUT = 15 * 60
+    __DEFAULT_TIMEOUT = 15 * 60 if not os.getenv('DEBUG') else 10
 
-    def __init__(self, base_url: str, credentials: HTTPBasicCredentials, timeout: int = 10):
+    def __init__(self, base_url: str, credentials: HTTPBasicCredentials, timeout: int = None):
+        if timeout is None:
+            timeout = self.__DEFAULT_TIMEOUT
         if timeout < self.__DEFAULT_TIMEOUT:
             raise ValueError(f'Работа сервиса занимает может занимать около {int(self.__DEFAULT_TIMEOUT // 60)} минут.')
         super().__init__(base_url, credentials, timeout + 1)
 
     @retry(3, 60, (ClientConnectionError, ServerTimeoutError))
     async def get_greenhouse_state(self, data: list[tuple[datetime.datetime, float, float, float]]) -> GreenhouseStatus:
-        async with self.session.get(f'/greenhouse-state', json=data) as response:
+        async with self.session.post(f'/greenhouse-state', json=data) as response:
             logger.info('Получаем данные о состоянии теплицы.')
             res = await response.json()
             return GreenhouseStatus(res['state'])
 
 
-def get_evaluation_provider(base_url: str, credentials: HTTPBasicCredentials, timeout: int) -> EvaluationProvider:
+def get_evaluation_provider(base_url: str, credentials: HTTPBasicCredentials, timeout: int | None = None) -> EvaluationProvider:
     return EvaluationProvider(base_url, credentials, timeout)
