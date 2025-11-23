@@ -28,14 +28,6 @@ CREATE TABLE greenhouse (
   last_evaluation TIMESTAMP WITH TIME ZONE
 );
 
-CREATE TABLE raw_measurement (
-  id BIGSERIAL PRIMARY KEY,
-  greenhouse_id UUID NOT NULL REFERENCES greenhouses(id),
-  metric_type SMALLINT NOT NULL, -- 0:'temperature' | 1:'humidity' | 2:'pH'
-  ts TIMESTAMP WITH TIME ZONE NOT NULL,
-  value TEXT,
-);
-
 CREATE TABLE measurement (
   id BIGSERIAL PRIMARY KEY,
   greenhouse_id UUID NOT NULL REFERENCES greenhouses(id),
@@ -67,14 +59,12 @@ CREATE TABLE user (
 ### **control-service**
 
 1. Каждые сутки планировщик задач внутри control-service запускает задачу по получению списка всех теплиц.
-   Далее идут POST запросы к greenhouse для сбора метрик по каждой теплице (/temperature, /humidity, /pH)
-   Ответы сохраняются в табличку raw_measurements.
+   Далее идут POST запросы к greenhouse для сбора метрик по каждой теплице (/temperature, /humidity, /pH).
 2. Далее происходит обработка результатов (находим выбросы и сглаживаем данные) + лог
 3. Помещение обработанных данных в measurements.
 4. Если данные накоплены за месяц, то происходит обращение к сервису evaluation. Обращение имеет смысл делать через
    celery или что-то подобное для вынесения ожидания ответа от сервиса в отдельный поток.
 
-- Endpoint `GET` '/regions' - возвращает текущие статистики, статус; предоставляет фильтрацию по полям.
 - Endpoint `GET` '/greenhouses' - возвращает текущие статистики, статус, регион; предоставляет фильтрацию по полям.
   Оба этих эндпоинта будут принимать поля dt_from и dt_to. По умолчанию будем возвращать данные за последний месяц.
 
