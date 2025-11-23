@@ -1,9 +1,11 @@
 import datetime
-from typing import Generator
+import uuid
+from typing import Generator, NamedTuple
 
+from fastapi import HTTPException, status
 from sqlalchemy import select, func, and_, case, or_, RowMapping
-from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.db.models import (
     Measurement,
@@ -12,17 +14,18 @@ from app.db.models import (
     GreenhouseStatusHistory,
 )
 from app.db.utils import GreenhouseStatus, MetricType
+from .dtos import RefreshGreenhouseBody
 
 
 async def get_greenhouse_statistics(
-    session: AsyncSession,
-    dt_from: datetime.datetime,
-    dt_to: datetime.datetime,
-    region_name: str | None = None,
-    greenhouse_name: str | None = None,
-    status: str | None = None,
-    ordering_field: str | None = None,
-    ordered_by_desc: bool = False,
+        session: AsyncSession,
+        dt_from: datetime.datetime,
+        dt_to: datetime.datetime,
+        region_name: str | None = None,
+        greenhouse_name: str | None = None,
+        status: str | None = None,
+        ordering_field: str | None = None,
+        ordered_by_desc: bool = False,
 ) -> Generator[RowMapping, None, None]:
     '''
     Возвращает агрегированные метрики теплиц:
@@ -121,3 +124,52 @@ async def get_greenhouse_statistics(
     rows = result.mappings().all()
 
     return (row for row in rows)
+
+
+class RegionMeanPlug(NamedTuple):
+    metric_type: int
+    mean: float | None = None
+
+
+async def get_region_means(session: AsyncSession, greenhouse_id: uuid.UUID, body: RefreshGreenhouseBody) -> list[
+    RowMapping | RegionMeanPlug]:
+    '''
+    Предоставляет средние значения метрик по региону, которому принадлежит теплица
+    в период с dt_from по dt_to, если разница между ними больше суток, иначе
+    за последние 24 часа.
+    '''
+    result = await session.execute(
+        select(Greenhouse.region_id).where(Greenhouse.id == greenhouse_id)
+    )
+    region_id = result.scalar_one_or_none()
+    if region_id is None:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail=f"Greenhouse with id {greenhouse_id} does not exist.")
+
+    if not body.dt_to - body.dt_from >= datetime.timedelta(hours=24):
+        dt_to = datetime.datetime.now(datetime.UTC)
+        dt_from = dt_to - datetime.timedelta(hours=24)
+    else:
+        dt_to = body.dt_to
+        dt_from = body.dt_from
+
+    query = (
+        select(
+            Measurement.metric_type.label('metric_type'),
+            func.avg(Measurement.value).label("mean"),
+        )
+        .join(Greenhouse, Measurement.greenhouse_id == Greenhouse.id)
+        .where(Greenhouse.region_id == region_id)
+        .where(
+            and_(
+                Measurement.ts <= dt_to,
+                Measurement.ts >= dt_from,
+            )
+        )
+        .group_by(Measurement.metric_type)
+        .order_by(Measurement.metric_type)
+    )
+    result = await session.execute(query)
+
+    rows = result.mappings().all()
+    return list(rows) or [RegionMeanPlug(metric_type=item.value) for item in MetricType]
