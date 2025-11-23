@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import TypedDict, Generator
+from typing import TypedDict
 
 
 class GreenhouseInfo(TypedDict):
@@ -10,4 +10,4 @@ class GreenhouseInfo(TypedDict):
 
 class MetricData(TypedDict):
     id: str
-    data: list[list[datetime, int | float | None]]
+    data: list[tuple[datetime, int | float | None]]
