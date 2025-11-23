@@ -18,6 +18,12 @@ dev = [
     "pytest>=9.0.1",
 ]
 
+[pytest]
+minversion = "9.0"
+addopts = ["-ra", "-q"]
+testpaths = [
+    "tests",
+]
 
 [tool.alembic]
 
