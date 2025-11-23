@@ -40,13 +40,19 @@ LOGGING_CONFIG = {
         }
     },
     'loggers': {
+        'root': {
+            'handlers': ['console'],
+            'level': 'INFO',
+        },
         'interpolation': {
             'handlers': ['console'],
             'level': 'INFO',
+            'propagate': False
         },
         'communication': {
             'handlers': ['console'],
             'level': 'INFO',
+            'propagate': False
         },
     }
 }
