@@ -38,7 +38,7 @@ class GreenhouseFilterParams(BaseModel):
     ordering_field: Literal['region', 'greenhouse', 'status', 'last_sync', 'last_evaluation'] | None = Field(
         title="Поле для сортировки",
         description="Поле, по которому требуется отсортировать результат.",
-        default=None
+        default='greenhouse'
     )
 
     order_by_desc: bool = Field(
