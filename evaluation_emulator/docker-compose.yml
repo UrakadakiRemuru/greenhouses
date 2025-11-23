@@ -1,0 +1,11 @@
+services:
+    evaluation:
+        build:
+            context: ..
+            dockerfile: evaluation_emulator/Dockerfile
+        container_name: evaluation
+        env_file: ../.env
+        volumes:
+            - ./evaluation:/app/evaluation_emulator/evaluation
+            - ./app.py:/app/evaluation_emulator/app.py
+            - ../.env:/app/evaluation_emulator/.env

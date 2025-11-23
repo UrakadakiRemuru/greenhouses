@@ -1,7 +1,4 @@
 services:
-    redis:
-        image: redis:alpine
-        container_name: redis
     postgres:
         extends:
             file: ./postgresql/docker-compose.yml
@@ -18,34 +15,44 @@ services:
             - ./.env:/greenhouses/.env
         depends_on:
             - postgres
-    celery:
-        build: .
-        container_name: celery
-        env_file: ./.env
-        command: celery -A app.core worker --pool=prefork -l debug
-        volumes:
-            - ./app:/greenhouses/app
-            - ./.env:/greenhouses/.env
-        depends_on:
-            - postgres
-            - redis
-    celery-beat:
-        build: .
-        container_name: celery-beat
-        env_file: ./.env
-        command: celery -A app.core beat
-        volumes:
-            - ./app:/greenhouses/app
-            - ./.env:/greenhouses/.env
-        depends_on:
-            - postgres
-            - redis
     greenhouse:
         ports:
             - "8001:8001"
         extends:
             file: ./greenhouse_emulator/docker-compose.yml
             service: greenhouse
+    evaluation:
+        ports:
+            - "8002:8002"
+        extends:
+            file: ./evaluation_emulator/docker-compose.yml
+            service: evaluation
+
+#    redis:
+#        image: redis:alpine
+#        container_name: redis
+#    celery:
+#        build: .
+#        container_name: celery
+#        env_file: ./.env
+#        command: celery -A app.core worker --pool=prefork -l debug
+#        volumes:
+#            - ./app:/greenhouses/app
+#            - ./.env:/greenhouses/.env
+#        depends_on:
+#            - postgres
+#            - redis
+#    celery-beat:
+#        build: .
+#        container_name: celery-beat
+#        env_file: ./.env
+#        command: celery -A app.core beat
+#        volumes:
+#            - ./app:/greenhouses/app
+#            - ./.env:/greenhouses/.env
+#        depends_on:
+#            - postgres
+#            - redis
 
 volumes:
     postgres_data:
