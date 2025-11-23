@@ -1,11 +1,11 @@
 import datetime
-from typing import Literal, Generator
+from typing import Literal, Generator, TypedDict, Sequence
 
 from fastapi import HTTPException, status
 from sqlalchemy import RowMapping
 
-from app.db.utils import GreenhouseStatus
-from .dtos import GreenhouseStatistics, MetricData
+from app.db.utils import GreenhouseStatus, MetricType
+from .dtos import GreenhouseStatistics, MetricData, MeasurementUpdateRequest
 
 STATUS_MAPPING = {
     "Норма": GreenhouseStatus.ok.value,
@@ -73,3 +73,51 @@ def prepare_statistics(rows_generator: Generator[RowMapping, None, None]) -> lis
                         stddev=row.stddev
                     )]
     return list(d.values())
+
+
+class MeasurementUpdateDict(TypedDict):
+    value: float | None
+    corrected: bool | None
+    correction_reason: str | None
+    updated_at: datetime.datetime | None
+
+
+def prepare_measurement_update_data(data: MeasurementUpdateRequest) -> MeasurementUpdateDict:
+    update_values = MeasurementUpdateDict()
+
+    if data.value is not None:
+        update_values["value"] = data.value
+        update_values["corrected"] = True
+
+    if data.correction_reason is not None:
+        update_values["correction_reason"] = data.correction_reason
+
+    update_values["updated_at"] = datetime.datetime.now(datetime.UTC)
+
+    return update_values
+
+
+def prepare_evaluation_data(data: Sequence[RowMapping]) -> list[tuple[datetime.datetime, float, float, float]]:
+    grouped_data = {}
+
+    for item in data:
+        ts = item.ts
+        metric_type = item.metric_type
+        value = item.value
+        hour_key = ts.replace(minute=0, second=0, microsecond=0)
+        if hour_key in grouped_data:
+            grouped_data[hour_key][MetricType(metric_type).name] = value
+        else:
+            grouped_data[hour_key] = {MetricType(metric_type).name: value}
+
+    result_data = []
+    for hour_key in sorted(grouped_data.keys()):
+        data = grouped_data[hour_key]
+        result_data.append([
+            hour_key.isoformat(),
+            data.get('temperature'),
+            data.get('humidity'),
+            data.get('pH')
+        ])
+
+    return result_data
