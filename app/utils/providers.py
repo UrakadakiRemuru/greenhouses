@@ -76,8 +76,16 @@ class GreenhouseProvider(Provider):
                 f'/{metric_name}',
                 json={'greenhouses': greenhouses, 'dt_from': dt_from, 'dt_to': dt_to}
         ) as response:
-            logger.info(f'Получаем данные о метрике {metric_name} для теплиц {greenhouses}.')
-            return await response.json()
+            return [
+                MetricData(
+                    id=data['id'],
+                    data=[
+                        (datetime.datetime.strptime(date, "%Y-%m-%dT%H:%M:%S.%f%z"),
+                         float(value) if value is not None else value) for
+                        date, value in data['data']
+                    ]
+                ) for data in await response.json()
+            ]
 
 
 def get_greenhouse_provider(base_url: str, credentials: HTTPBasicCredentials, timeout: int):
@@ -98,6 +106,7 @@ class EvaluationProvider(Provider):
             logger.info('Получаем данные о состоянии теплицы.')
             res = await response.json()
             return GreenhouseStatus(res['state'])
+
 
 def get_evaluation_provider(base_url: str, credentials: HTTPBasicCredentials, timeout: int) -> EvaluationProvider:
     return EvaluationProvider(base_url, credentials, timeout)
